@@ -1,0 +1,21 @@
+{
+  "projects": {
+    "default": "lulomundial"
+  },
+  "targets": {
+    "lulomundial": {
+      "hosting": {
+        "lulo": [
+          "lulomundial"
+        ],
+        "tateti": [
+          "tateti-mundial"
+        ],
+        "tatetimundial": [
+          "tatetimundial"
+        ]
+      }
+    }
+  },
+  "etags": {}
+}

@@ -1,0 +1,29 @@
+<svg width="480" height="360" viewBox="0 0 480 360" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="40" y1="28" x2="442" y2="332" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F7F1E7"/>
+      <stop offset="1" stop-color="#E8DDCF"/>
+    </linearGradient>
+    <linearGradient id="sheet" x1="124" y1="64" x2="356" y2="286" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFDF8"/>
+      <stop offset="1" stop-color="#F4EBDC"/>
+    </linearGradient>
+  </defs>
+  <rect x="12" y="12" width="456" height="336" rx="34" fill="url(#bg)"/>
+  <rect x="112" y="58" width="256" height="236" rx="30" fill="url(#sheet)" stroke="#D8C7AE" stroke-width="4"/>
+  <path d="M150 88H330" stroke="#DCC9AE" stroke-width="4" stroke-linecap="round"/>
+  <path d="M150 108H296" stroke="#E2D3BC" stroke-width="4" stroke-linecap="round"/>
+  <rect x="142" y="132" width="92" height="92" rx="22" transform="rotate(-10 142 132)" fill="#F5D7A8" stroke="#B87F3A" stroke-width="4"/>
+  <circle cx="185" cy="177" r="22" fill="#5E3821"/>
+  <path d="M172 177C172 170.373 177.373 165 184 165C190.627 165 196 170.373 196 177" stroke="#F9EFE2" stroke-width="5" stroke-linecap="round"/>
+  <rect x="250" y="126" width="84" height="84" rx="20" transform="rotate(8 250 126)" fill="#D9F0E4" stroke="#4A6658" stroke-width="4"/>
+  <path d="M276 156C276 147.163 283.163 140 292 140C300.837 140 308 147.163 308 156C308 164.837 300.837 172 292 172C283.163 172 276 164.837 276 156Z" fill="#4A6658"/>
+  <path d="M260 246L310 216" stroke="#B87F3A" stroke-width="8" stroke-linecap="round"/>
+  <path d="M268 254L318 224" stroke="#D9A45E" stroke-width="8" stroke-linecap="round"/>
+  <path d="M178 238C190 230 200 226 212 226" stroke="#8A5A39" stroke-width="5" stroke-linecap="round"/>
+  <path d="M278 238C290 230 304 226 320 226" stroke="#8A5A39" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="388" cy="88" r="10" fill="#C89D66" fill-opacity="0.5"/>
+  <circle cx="88" cy="282" r="8" fill="#C89D66" fill-opacity="0.35"/>
+  <circle cx="396" cy="258" r="6" fill="#C89D66" fill-opacity="0.35"/>
+  <path d="M216 102C216 96.4772 220.477 92 226 92H254C259.523 92 264 96.4772 264 102V110H216V102Z" fill="#F1DFC1"/>
+</svg>

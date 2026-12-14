@@ -1,0 +1,93 @@
+¡Excelente iniciativa la de **Luloprode**! Para que tu lógica de programación, bases de datos y cálculo de posiciones funcione de manera impecable y exacta a la realidad del torneo, aquí tenés el desglose absoluto y técnico de las reglas oficiales para el **Mundial de 48 equipos (12 grupos de 4)**.
+
+---
+
+## 1. Definición de Posiciones en Fase de Grupos
+
+Para armar la tabla de posiciones de un solo grupo y determinar quién queda 1°, 2°, 3° y 4°, la FIFA aplica un orden jerárquico estricto. A diferencia de mundiales anteriores, **el primer criterio de desempate es el duelo directo (Head-to-Head)**.
+
+Si dos o más equipos terminan empatados en puntos al finalizar los 3 partidos del grupo, los criterios secuenciales de desempate son:
+
+1. **Mayor número de puntos obtenidos** en los partidos de grupo entre los equipos en cuestión (Duelo directo / Mini-tabla).
+2. **Mayor diferencia de goles** en los partidos de grupo entre los equipos en cuestión.
+3. **Mayor número de goles anotados** en los partidos de grupo entre los equipos en cuestión.
+4. **Mayor diferencia de goles en todos los partidos del grupo**.
+5. **Mayor número de goles anotados en todos los partidos del grupo**.
+6. **Mayor puntaje de conducta (Fair Play)** en todos los partidos del grupo (detallado abajo).
+7. **Ranking Mundial de la FIFA** (se utiliza la edición vigente previa al torneo, del 11 de junio de 2026).
+
+> **Nota para el código de tu Prode:** Si tres equipos empatan en puntos, generás una "mini-tabla" aplicando los pasos 1, 2 y 3 usando solo los resultados de los partidos jugados entre ellos. Si tras aplicar eso, uno se desfasa (por ejemplo, queda clasificado) pero otros dos siguen empatados, volvés a aplicar el sistema desde el paso 1 **únicamente** para esos dos equipos restantes antes de saltar al paso 4.
+
+### Sistema de Puntos Fair Play (Paso 6)
+
+Cada jugador/miembro del equipo resta puntos en un partido según las tarjetas recibidas. El equipo con la puntuación **más cercana a cero o menos negativa** gana el desempate.
+
+* Tarjeta amarilla: **–1 punto**
+* Tarjeta roja indirecta (doble amarilla): **–3 puntos**
+* Tarjeta roja directa: **–4 puntos**
+* Tarjeta amarilla y luego tarjeta roja directa: **–5 puntos**
+
+---
+
+## 2. Clasificación de los Mejores Terceros
+
+Al haber 12 grupos (del A al L), clasifican los 12 primeros, los 12 segundos y **los 8 mejores terceros**. Para determinar qué 8 avanzan a los 16avos de final (Ronda de 32), se crea una tabla separada con los 12 equipos que finalizaron en la 3° posición.
+
+Al venir de grupos distintos, **no existe el criterio de duelo directo**, por lo que la prioridad vuelve a ser la diferencia de gol global:
+
+1. **Mayor cantidad de puntos** obtenidos en sus respectivos grupos.
+2. **Mayor diferencia de goles** en todos los partidos de su grupo.
+3. **Mayor número de goles anotados** en todos los partidos de su grupo.
+4. **Mayor puntaje de Fair Play** acumulado en la fase de grupos.
+5. **Ranking Mundial de la FIFA**.
+
+Los clasificados del **1° al 8° lugar** de esta tabla de terceros avanzan a la Ronda de 32; los últimos 4 quedan eliminados.
+
+---
+
+## 3. Armado de Cruces de 16avos de Final (Ronda de 32)
+
+El cuadro de la fase de eliminación directa está predefinido por la FIFA mediante llaves fijas para evitar un sorteo en vivo. Los cruces se dividen en tres naturalezas:
+
+* **4 partidos** enfrentan a un 1° de grupo contra un 2° de grupo.
+* **4 partidos** enfrentan a dos 2° de grupo entre sí.
+* **8 partidos** enfrentan a un 1° de grupo contra uno de los 8 mejores terceros.
+
+### La Matriz de Combinaciones para los Terceros
+
+Para evitar que un tercero se enfrente en la Ronda de 32 contra el ganador de su mismo grupo de procedencia, la FIFA diseñó una matriz matemática. Según cuáles sean las 8 letras de los grupos de donde provienen los terceros clasificados, se asigna un destino específico.
+
+Los 8 primeros lugares que esperan a un tercero son: **1° del Grupo A, 1° del Grupo B, 1° del Grupo C, 1° del Grupo D, 1° del Grupo E, 1° del Grupo F, 1° del Grupo I y 1° del Grupo J**.
+
+A nivel algoritmo para tu proyecto, debés capturar el set de las 8 letras clasificadas (ordenadas alfabéticamente) y contrastarlo con la tabla oficial. Aquí tenés los ejemplos de combinaciones más viables según la lógica del torneo:
+
+| Combinación de Grupos de los 8 Terceros | Rival del 1°A | Rival del 1°B | Rival del 1°C | Rival del 1°D | Rival del 1°E | Rival del 1°F | Rival del 1°I | Rival del 1°J |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **A, B, C, D, E, F, G, H** | 3°C | 3°D | 3°A | 3°B | 3°G | 3°H | 3°E | 3°F |
+| **A, B, C, D, E, F, I, J** | 3°C | 3°D | 3°A | 3°B | 3°I | 3°J | 3°E | 3°F |
+| **C, D, E, F, G, H, I, J** | 3°E | 3°F | 3°G | 3°H | 3°C | 3°D | 3°J | 3°I |
+| **E, F, G, H, I, J, K, L** | 3°G | 3°H | 3°I | 3°J | 3°K | 3°L | 3°E | 3°F |
+
+*(Nota: Existen un total de 495 combinaciones matemáticas posibles en el reglamento de FIFA para cubrir las variantes desde la A hasta la L, manteniendo siempre la restricción de que ningún 3° juegue contra el 1° de su misma zona).*
+
+### Cruces Fijos de Primeros y Segundos
+
+Las llaves que no dependen de la tabla de terceros ya están totalmente automatizadas en el fixture:
+
+* **2° Grupo A** vs. **2° Grupo B**
+* **1° Grupo G** vs. **2° Grupo H**
+* **1° Grupo H** vs. **2° Grupo G**
+* **2° Grupo E** vs. **2° Grupo F**
+* **2° Grupo I** vs. **2° Grupo J**
+* **1° Grupo K** vs. **2° Grupo L**
+* **1° Grupo L** vs. **2° Grupo K**
+* **2° Grupo C** vs. **2° Grupo D**
+
+---
+
+## 4. Definición de Partidos Eliminatorios (Diferencias Olímpicas)
+
+En la fase de eliminación directa (Ronda de 32 en adelante), los partidos no pueden terminar en empate. Si los 90 minutos reglamentarios finalizan igualados:
+
+1. **Tiempo suplementario:** Se juegan dos tiempos extras de 15 minutos cada uno (30 minutos en total). No existe la regla del "Gol de Oro" ni "Gol de Plata"; se deben completar los 30 minutos obligatoriamente.
+2. **Tanda de penales:** Si persiste la igualdad tras el tiempo suplementario, el clasificado se define mediante tiros desde el punto penal. Se ejecutan inicialmente 5 penales por equipo de forma alternada. Si tras los 5 tiros siguen empatados, se pasa a la instancia de "muerte súbita" (un penal por equipo hasta que uno falle y el otro convierta).

@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Generador de Tickets Lulo Prode - Por Lotes</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <script src="codigos.js"></script>
+
+    <style>
+        /* CONFIGURACIÓN DE PÁGINA IMPRESA */
+        @page {
+            size: A4;
+            margin: 10mm;
+            /* Margen físico de la hoja */
+        }
+
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+
+        /* BARRA DE CONTROL SUPERIOR */
+        .no-print-bar {
+            background: #4a6658;
+            color: white;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        button {
+            background: #fff;
+            color: #4a6658;
+            border: none;
+            padding: 10px 20px;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        button:disabled {
+            background: #a3b8ad;
+            color: #ecf2ee;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .status-text {
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        /* DISEÑO DE LA GRILLA A4 */
+        .page {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+            background: white;
+            padding: 10px;
+            box-sizing: border-box;
+            margin-bottom: 40px;
+            border: 1px dashed #ccc;
+            border-radius: 8px;
+            align-items: center;
+            /* Evita que los tickets se estiren verticalmente */
+        }
+
+        /* Layout Chicos: 3 filas por página (15 elementos) */
+        .page.layout-chicos {
+            grid-template-rows: repeat(3, 1fr);
+        }
+
+        /* Layout Grandes: 2 filas por página (10 elementos) */
+        .page.layout-grandes {
+            grid-template-rows: repeat(2, 1fr);
+        }
+
+        /* DISEÑO DE CADA TICKET INDIVIDUAL */
+        .ticket {
+            background: white;
+            border: 1px dashed #b5a996;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            box-sizing: border-box;
+            overflow: hidden;
+            width: 100%;
+            aspect-ratio: 4 / 5;
+        }
+
+        .ticket.ticket-chicos {
+            padding: 14px 8px;
+        }
+
+        .ticket.ticket-grandes {
+            padding: 24px 12px;
+            aspect-ratio: 4 / 5.5;
+        }
+
+        /* LOGO */
+        .ticket-logo {
+            width: auto;
+            max-width: 90%;
+            object-fit: contain;
+            border-radius: 6px;
+            margin-bottom: 2px;
+            display: block;
+        }
+
+        .ticket-logo.logo-chicos {
+            max-height: 70px;
+        }
+
+        .ticket-logo.logo-grandes {
+            max-height: 100px;
+        }
+
+        /* FRASE TOTALMENTE CENTRADA */
+        .ticket-phrase {
+            font-weight: 900;
+            color: #4a6658;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-family: monospace;
+            width: 100%;
+            text-align: center;
+            display: block;
+        }
+
+        .ticket-phrase.phrase-chicos {
+            font-size: 11px;
+        }
+
+        .ticket-phrase.phrase-grandes {
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        /* CONTENEDOR QR OPTIMIZADO */
+        .qr-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 2px 0;
+            width: 100%;
+        }
+
+        /* TEXTO DEL CÓDIGO LEGINBLE CENTRADO */
+        .code-text {
+            font-weight: 900;
+            color: #23332a;
+            letter-spacing: 1px;
+            font-family: monospace;
+            border-top: 1px solid #efebdc;
+            width: 100%;
+            text-align: center;
+            margin-top: 2px;
+        }
+
+        .code-text.code-chicos {
+            font-size: 12px;
+            padding-top: 6px;
+        }
+
+        .code-text.code-grandes {
+            font-size: 15px;
+            padding-top: 10px;
+        }
+
+        /* MEDIOS DE IMPRESIÓN (A4 Estricto) */
+        @media print {
+            .no-print-bar {
+                display: none;
+            }
+
+            body {
+                padding: 0;
+                margin: 0;
+                background: white;
+            }
+
+            .page {
+                height: 276mm;
+                /* REESTABLECER ALTURA PARA QUE LAS FILAS '1fr' NO COLAPSEN */
+                page-break-after: always;
+                page-break-inside: avoid;
+                margin-bottom: 0;
+                border: none;
+                padding: 0;
+                border-radius: 0;
+            }
+
+            .ticket {
+                border: 1px solid #e2dbcf;
+                page-break-inside: avoid;
+            }
+
+            img {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="no-print-bar">
+        <div id="status-container" class="status-text">
+            ⏳ Cargando base de datos...
+        </div>
+        <div style="display: flex; gap: 15px; align-items: center;">
+            <label for="batch-select" style="font-weight: bold; font-size: 14px;">Lote:</label>
+            <select id="batch-select" onchange="changeBatch(this.value)"
+                style="padding: 8px 12px; border-radius: 6px; border: none; font-weight: bold; background: white; color: #4a6658; outline: none; cursor: pointer;">
+                <!-- Opciones cargadas via JS -->
+            </select>
+
+            <label for="size-select" style="font-weight: bold; font-size: 14px;">Tamaño:</label>
+            <select id="size-select" onchange="changeSize(this.value)"
+                style="padding: 8px 12px; border-radius: 6px; border: none; font-weight: bold; background: white; color: #4a6658; outline: none; cursor: pointer;">
+                <option value="chicos">Chicos (15 por hoja)</option>
+                <option value="grandes">Grandes (10 por hoja)</option>
+            </select>
+            <button id="print-btn" onclick="printCurrentBatch()" disabled
+                style="background: white; color: #4a6658; border: none; padding: 10px 20px; font-weight: bold; border-radius: 6px; cursor: pointer;">Guardar
+                Lote 🏆</button>
+            <button id="print-all-btn" onclick="printAllBatches()" disabled
+                style="background: #e3a936; color: white; border: none; padding: 10px 20px; font-weight: bold; border-radius: 6px; cursor: pointer;">Imprimir
+                TODO 🚀</button>
+        </div>
+    </div>
+
+    <div id="labels-container"></div>
+
+    <script>
+        const container = document.getElementById('labels-container');
+        const statusContainer = document.getElementById('status-container');
+        const printBtn = document.getElementById('print-btn');
+        const sizeSelect = document.getElementById('size-select');
+        const batchSelect = document.getElementById('batch-select');
+
+        // URL de producción de tu app
+        const BASE_URL = "https://lulomundial.web.app/?code=";
+
+        // Parseamos parámetros de URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const urlSize = urlParams.get('size'); // 'chicos' o 'grandes'
+        const isSync = urlParams.get('sync') === 'true';
+
+        // Determinar tamaño por defecto
+        let currentSize = (urlSize === 'grandes') ? 'grandes' : 'chicos';
+        if (sizeSelect) {
+            sizeSelect.value = currentSize;
+        }
+
+        let currentBatch = 0;
+        const BATCH_SIZE = 100;
+        let actualCodes = [];
+
+        function initData() {
+            if (typeof window.COFFEE_CODES !== 'undefined') {
+                const rawData = window.COFFEE_CODES;
+                actualCodes = (rawData[0] && rawData[0].json_agg) ? rawData[0].json_agg : rawData;
+
+                if (Array.isArray(actualCodes)) {
+                    // Cargar opciones del selector de lote
+                    batchSelect.innerHTML = '';
+                    const totalBatches = Math.ceil(actualCodes.length / BATCH_SIZE);
+                    for (let i = 0; i < totalBatches; i++) {
+                        const opt = document.createElement('option');
+                        opt.value = i;
+                        opt.innerText = `${i * BATCH_SIZE + 1} a ${Math.min((i + 1) * BATCH_SIZE, actualCodes.length)}`;
+                        batchSelect.appendChild(opt);
+                    }
+                    startRendering();
+                } else {
+                    statusContainer.innerText = "❌ Formato erróneo en 'codigos.js'.";
+                }
+            } else {
+                statusContainer.innerText = "❌ Error: Falta el archivo de datos 'codigos.js'.";
+            }
+        }
+
+        function startRendering(onComplete) {
+            container.innerHTML = '';
+            printBtn.disabled = true;
+            const printAllBtn = document.getElementById('print-all-btn');
+            if (printAllBtn) printAllBtn.disabled = true;
+
+            const totalCodes = actualCodes.length;
+            if (totalCodes === 0) {
+                if (onComplete) onComplete();
+                return;
+            }
+
+            const batchStart = currentBatch * BATCH_SIZE;
+            const batchEnd = Math.min(batchStart + BATCH_SIZE, totalCodes);
+
+            let currentIndex = batchStart;
+            let pageDiv = null;
+
+            const codesPerPage = (currentSize === 'grandes') ? 10 : 15;
+            const asyncBatchSize = 15; // Tickets por ciclo de renderizado
+
+            function renderSingle(index) {
+                const relativeIndex = index - batchStart;
+
+                if (relativeIndex % codesPerPage === 0) {
+                    pageDiv = document.createElement('div');
+                    pageDiv.className = `page layout-${currentSize}`;
+                    container.appendChild(pageDiv);
+                }
+
+                const codeStr = actualCodes[index];
+                const fullUrl = BASE_URL + codeStr;
+
+                const ticket = document.createElement('div');
+                ticket.className = `ticket ticket-${currentSize}`;
+
+                const logoImg = document.createElement('img');
+                logoImg.className = `ticket-logo logo-${currentSize}`;
+                logoImg.src = 'lulo-logo.jpg';
+                logoImg.alt = 'Logo Lulo';
+                ticket.appendChild(logoImg);
+
+                const phraseDiv = document.createElement('div');
+                phraseDiv.className = `ticket-phrase phrase-${currentSize}`;
+                phraseDiv.innerText = 'ES MUNDIAL!!!';
+                ticket.appendChild(phraseDiv);
+
+                const qrContainer = document.createElement('div');
+                qrContainer.className = 'qr-container';
+                ticket.appendChild(qrContainer);
+
+                const codeText = document.createElement('div');
+                codeText.className = `code-text code-${currentSize}`;
+                codeText.innerText = codeStr;
+                ticket.appendChild(codeText);
+
+                pageDiv.appendChild(ticket);
+
+                const qrSize = (currentSize === 'grandes') ? 110 : 85;
+
+                new QRCode(qrContainer, {
+                    text: fullUrl,
+                    width: qrSize,
+                    height: qrSize,
+                    colorDark: "#000000",
+                    colorLight: "#ffffff",
+                    correctLevel: QRCode.CorrectLevel.M
+                });
+            }
+
+            if (isSync) {
+                statusContainer.innerText = `⏳ Generando lote ${currentBatch + 1}...`;
+                for (let i = batchStart; i < batchEnd; i++) {
+                    renderSingle(i);
+                }
+                statusContainer.innerText = `✅ ¡Lote ${currentBatch + 1} Listo! Se armaron ${Math.ceil((batchEnd - batchStart) / codesPerPage)} páginas.`;
+                printBtn.disabled = false;
+                if (printAllBtn) printAllBtn.disabled = false;
+                if (onComplete) onComplete();
+            } else {
+                function renderBatch() {
+                    const limit = Math.min(currentIndex + asyncBatchSize, batchEnd);
+                    statusContainer.innerText = `▓ Generando Lote ${currentBatch + 1}: ${limit - batchStart} de ${batchEnd - batchStart} QRs...`;
+
+                    for (; currentIndex < limit; currentIndex++) {
+                        renderSingle(currentIndex);
+                    }
+
+                    if (currentIndex < batchEnd) {
+                        setTimeout(renderBatch, 5); // Pequeña pausa para no bloquear la UI
+                    } else {
+                        statusContainer.innerText = `✅ ¡Lote ${currentBatch + 1} Listo! Se armaron ${Math.ceil((batchEnd - batchStart) / codesPerPage)} páginas.`;
+                        printBtn.disabled = false;
+                        if (printAllBtn) printAllBtn.disabled = false;
+                        if (onComplete) onComplete();
+                    }
+                }
+                renderBatch();
+            }
+        }
+
+        async function printAllBatches() {
+            if (actualCodes.length === 0) return;
+            const printAllBtn = document.getElementById('print-all-btn');
+            const totalBatches = Math.ceil(actualCodes.length / BATCH_SIZE);
+            const originalTitle = document.title;
+
+            printAllBtn.disabled = true;
+            printBtn.disabled = true;
+            sizeSelect.disabled = true;
+            batchSelect.disabled = true;
+
+            for (let i = 0; i < totalBatches; i++) {
+                currentBatch = i;
+                batchSelect.value = i;
+
+                // Esperamos que se renderice el lote actual
+                await new Promise(resolve => {
+                    startRendering(resolve);
+                });
+
+                // Cambiar el título del documento para que el nombre del PDF sea Lote X
+                document.title = `Lote ${i + 1}`;
+
+                // Pequeña pausa para asegurar que el navegador actualice la interfaz
+                await new Promise(r => setTimeout(r, 500));
+
+                // Abre el diálogo de impresión. El código se pausará hasta que el usuario cierre el diálogo.
+                window.print();
+            }
+
+            document.title = originalTitle;
+            sizeSelect.disabled = false;
+            batchSelect.disabled = false;
+            startRendering(); // Re-render for safety
+            alert("¡Proceso de lotes finalizado!");
+        }
+
+        function printCurrentBatch() {
+            const originalTitle = document.title;
+            document.title = `Lote ${currentBatch + 1}`;
+
+            // Le damos tiempo al navegador a registrar el cambio de título
+            setTimeout(() => {
+                window.print();
+
+                // Restauramos el título después de un tiempo prudencial
+                setTimeout(() => {
+                    document.title = originalTitle;
+                }, 1500);
+            }, 300);
+        }
+
+        function changeSize(newSize) {
+            currentSize = newSize;
+            startRendering();
+        }
+
+        function changeBatch(newBatch) {
+            currentBatch = parseInt(newBatch, 10);
+            startRendering();
+        }
+
+        // Iniciar
+        initData();
+    </script>
+</body>
+
+</html>
